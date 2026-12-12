@@ -45,6 +45,8 @@
       "package-name": "donka-cli",
       "release-type": "node",
       "include-component-in-tag": false,
+      "draft": true,
+      "force-tag-creation": true,
       "extra-files": [
         "actions/pull/action.yml",
         "actions/form-check/action.yml",
