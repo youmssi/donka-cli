@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.1](https://github.com/youmssi/donka-cli/compare/v0.4.0...v0.4.1) (2026-12-13)
+
+
+### Bug Fixes
+
+* **release:** attach the package before the release is published ([#24](https://github.com/youmssi/donka-cli/issues/24)) ([0813118](https://github.com/youmssi/donka-cli/commit/0813118fe1b7f709ccae8956423dd427f0130729))
+
 ## [0.4.0](https://github.com/youmssi/donka-cli/compare/v0.3.3...v0.4.0) (2026-12-09)
 
 
