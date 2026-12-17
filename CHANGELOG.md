@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.2](https://github.com/youmssi/donka-cli/compare/v0.4.1...v0.4.2) (2026-12-17)
+
+
+### Bug Fixes
+
+* **release:** install the pinned pnpm before packing the release ([#27](https://github.com/youmssi/donka-cli/issues/27)) ([d410480](https://github.com/youmssi/donka-cli/commit/d410480dc382a9914194ee844f0600108b774d2c))
+
 ## [0.4.1](https://github.com/youmssi/donka-cli/compare/v0.4.0...v0.4.1) (2026-12-13)
 
 
