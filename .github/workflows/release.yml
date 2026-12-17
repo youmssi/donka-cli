@@ -11,13 +11,20 @@ name: Release
 #
 # 4. The release ships as a GitHub release asset, donka-cli-X.Y.Z.tgz (`npm pack` of the build),
 #    which the action and the templates run with `npx`. Nothing is published to npm (DNK-21).
-#    The release is published once the package is attached: releases are immutable once published.
+#    The package job attaches it and then publishes the release (releases are immutable once
+#    published); run Release by hand with the version for a release left as a draft.
 # With GITHUB_TOKEN, CI does not run on the PRs this workflow opens; set a
 # RELEASE_PLEASE_TOKEN secret (fine-grained PAT: contents + pull requests, write) to have it run.
 
 on:
   push:
     branches: [main]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Attach the package to this draft release and publish it (e.g. 0.4.1).
+        required: true
+        type: string
 
 permissions:
   contents: write
@@ -29,8 +36,12 @@ concurrency:
 
 jobs:
   release-please:
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    outputs:
+      release_created: ${{ steps.release.outputs.release_created }}
+      version: ${{ steps.release.outputs.version }}
     steps:
       - uses: googleapis/release-please-action@668c1de704f17c706ec89857d41bc761a4835d9a # v5
         id: release
@@ -38,41 +49,6 @@ jobs:
           token: ${{ secrets.RELEASE_PLEASE_TOKEN || github.token }}
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
-
-      - name: Check out the release
-        if: steps.release.outputs.release_created
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ steps.release.outputs.tag_name }}
-          persist-credentials: false
-
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        if: steps.release.outputs.release_created
-        with:
-          node-version: 24
-
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-        if: steps.release.outputs.release_created
-        with:
-          version: 10
-          run_install: true
-
-      - name: Attach the CLI package to the release
-        if: steps.release.outputs.release_created
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ steps.release.outputs.tag_name }}
-          VERSION: ${{ steps.release.outputs.version }}
-        run: |
-          pnpm build
-          npm pack
-          gh release upload "$TAG" "donka-cli-$VERSION.tgz" --repo "$GITHUB_REPOSITORY"
-          # Releases are immutable once published, so release-please creates them as drafts (with
-          # their tag); publish the release only once the package is attached. The REST by-tag
-          # lookup does not return drafts: resolve the release the way the upload does.
-          release_id=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json databaseId --jq .databaseId)
-          gh api --method PATCH "repos/$GITHUB_REPOSITORY/releases/$release_id" \
-            -F draft=false -f make_latest=true >/dev/null
 
       - name: Open the back-merge PR into develop
         if: steps.release.outputs.release_created
@@ -83,3 +59,44 @@ jobs:
           gh pr create --repo "$GITHUB_REPOSITORY" --base develop --head main \
             --title "chore: bring release $TAG back into develop" \
             --body "Merged automatically with a merge commit once CI passes (back-merge.yml), so develop and main share the release commit."
+
+  # Releases are immutable once published, so release-please creates them as drafts (with their
+  # tag); this job attaches the package and then publishes the release. Run it by hand
+  # (workflow_dispatch) for a release left as a draft.
+  package:
+    needs: release-please
+    if: >-
+      always() &&
+      (needs.release-please.outputs.release_created || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      VERSION: ${{ inputs.version || needs.release-please.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: v${{ env.VERSION }}
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: package.json
+          run_install: true
+
+      - name: Attach the CLI package and publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # The REST by-tag lookup does not return drafts: resolve the release the way gh does.
+          test "$(gh release view "v$VERSION" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft)" = true \
+            || { echo "::error::v$VERSION is not a draft; a published release is immutable."; exit 1; }
+          pnpm build
+          npm pack
+          gh release upload "v$VERSION" "donka-cli-$VERSION.tgz" --repo "$GITHUB_REPOSITORY" --clobber
+          release_id=$(gh release view "v$VERSION" --repo "$GITHUB_REPOSITORY" --json databaseId --jq .databaseId)
+          gh api --method PATCH "repos/$GITHUB_REPOSITORY/releases/$release_id" \
+            -F draft=false -f make_latest=true >/dev/null
