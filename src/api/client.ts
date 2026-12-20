@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 export class CliError extends Error {
   readonly exitCode: number;
 
@@ -56,15 +57,36 @@ export const normalizeApiUrl = (url: string): string => {
   return trimmed.endsWith('/api') ? `${trimmed}/v1` : `${trimmed}/api/v1`;
 };
 
+/**
+ * The CI token from `DONKA_TOKEN`, or from the file `DONKA_TOKEN_FILE` names (CI secret files,
+ * Docker and Kubernetes secrets), as every Donka service reads secrets (DNK-116). Both set is an
+ * error, so the token used is never a surprise.
+ */
+const tokenFromEnvironment = (): string | undefined => {
+  const value = process.env.DONKA_TOKEN;
+  const file = process.env.DONKA_TOKEN_FILE;
+  if (value && file) {
+    throw new CliError('DONKA_TOKEN and DONKA_TOKEN_FILE are both set: keep one.', 2);
+  }
+  if (!file) {
+    return value;
+  }
+  try {
+    return readFileSync(file, 'utf8').trim();
+  } catch {
+    throw new CliError(`DONKA_TOKEN_FILE: cannot read ${file}.`, 2);
+  }
+};
+
 export const resolveApiOptions = (args: { url?: string; token?: string }): ApiOptions => {
   const url = args.url || process.env.DONKA_URL;
-  const token = args.token || process.env.DONKA_TOKEN;
+  const token = args.token || tokenFromEnvironment();
 
   if (!url) {
     throw new CliError('Missing Studio URL. Pass --url or set DONKA_URL.', 2);
   }
   if (!token) {
-    throw new CliError('Missing CI token. Pass --token or set DONKA_TOKEN.', 2);
+    throw new CliError('Missing CI token. Pass --token, or set DONKA_TOKEN or DONKA_TOKEN_FILE.', 2);
   }
 
   return { url: normalizeApiUrl(url), token };

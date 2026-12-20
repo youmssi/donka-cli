@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, readdirSync } from 'node:fs';
+import { mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { after, before, describe, it } from 'node:test';
@@ -126,6 +126,18 @@ describe('donka pull', () => {
   it('exits 2 when the project or the token is missing', async () => {
     assert.equal((await pull([], { DONKA_PROJECT: '' })).code, 2);
     assert.match((await pull([], { DONKA_TOKEN: '' })).stderr, /set DONKA_TOKEN/);
+  });
+
+  it('reads the token from DONKA_TOKEN_FILE, like every Donka service reads secrets', async () => {
+    const file = join(mkdtempSync(join(tmpdir(), 'donka-token-')), 'token');
+    writeFileSync(file, `${TOKEN}\n`);
+    assert.equal((await pull([], { DONKA_TOKEN: '', DONKA_TOKEN_FILE: file })).code, 0);
+    const both = await pull([], { DONKA_TOKEN_FILE: file });
+    assert.equal(both.code, 2);
+    assert.match(both.stderr, /both set/);
+    const missing = await pull([], { DONKA_TOKEN: '', DONKA_TOKEN_FILE: join(tmpdir(), 'no-such-token') });
+    assert.equal(missing.code, 2);
+    assert.match(missing.stderr, /cannot read/);
   });
 
   it('accepts the Studio address, /api and /api/v1', async () => {
