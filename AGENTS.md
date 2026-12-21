@@ -58,6 +58,7 @@ pnpm format
 pnpm typecheck
 pnpm test:coverage
 pnpm audit:security
+node scripts/check-links.mjs   # relative links and headings of the Markdown pages
 ```
 
 CI (`.github/workflows/validate.yml`) runs the same commands and blocks the merge.
