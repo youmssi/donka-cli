@@ -8,19 +8,22 @@
 
 <p align="center">
     <a href="https://github.com/youmssi/donka-cli/actions/workflows/validate.yml"><img src="https://img.shields.io/github/actions/workflow/status/youmssi/donka-cli/validate.yml?branch=develop&label=CI" alt="CI"/></a>
+    <a href="https://github.com/youmssi/donka-cli/releases/latest"><img src="https://img.shields.io/github/v/release/youmssi/donka-cli?label=release" alt="Latest release"/></a>
+    <a href="https://scorecard.dev/viewer/?uri=github.com/youmssi/donka-cli"><img src="https://api.securityscorecards.dev/projects/github.com/youmssi/donka-cli/badge" alt="OpenSSF Scorecard"/></a>
     <a href="LICENSE"><img src="https://img.shields.io/github/license/youmssi/donka-cli" alt="License"/></a>
-    <a href="https://github.com/youmssi/donka-cli/releases"><img src="https://img.shields.io/badge/install-GitHub%20release-24292f?logo=github" alt="Install from GitHub releases"/></a>
     <img src="https://img.shields.io/badge/node-%E2%89%A522-339933?logo=node.js&logoColor=white" alt="Node 22 or later"/>
     <a href="docs/ci-templates.md"><img src="https://img.shields.io/badge/CI-GitHub%20%C2%B7%20GitLab%20%C2%B7%20Azure-1d4f91" alt="GitHub, GitLab and Azure templates"/></a>
     <a href="https://github.com/youmssi/donka"><img src="https://img.shields.io/badge/part%20of-Donka-1d4f91" alt="Part of Donka"/></a>
 </p>
 
 <p align="center">
+    <a href="https://github.com/youmssi/donka-docs">Documentation</a> ·
     <a href="docs/pull.md">donka pull</a> ·
     <a href="docs/form.md">Forms</a> ·
     <a href="docs/ci-templates.md">CI templates</a> ·
     <a href="docs/mcp.md">MCP bridge</a> ·
-    <a href="CONTRIBUTING.md">Contributing</a>
+    <a href="CONTRIBUTING.md">Contributing</a> ·
+    <a href="SECURITY.md">Security</a>
 </p>
 
 ## Introduction
@@ -56,6 +59,7 @@ fails a pipeline the day a form stops matching it.
 ```bash
 export DONKA_URL=https://donka.bank.example
 export DONKA_TOKEN=dnk_ci_...                 # the CI token, read-only
+# or DONKA_TOKEN_FILE=/run/secrets/donka_token: a file holding it (not both)
 
 VERSION=0.4.2 # x-release-please-version
 npx --yes --package "https://github.com/youmssi/donka-cli/releases/download/v$VERSION/donka-cli-$VERSION.tgz" \
@@ -107,6 +111,11 @@ examples: [docs/ci-templates.md](docs/ci-templates.md).
 | [docs/mcp.md](docs/mcp.md)                                                         | The MCP bridge for AI tools                                   |
 | [rules-sync API](https://github.com/youmssi/donka/blob/develop/docs/rules-sync.md) | The Studio API the CLI speaks                                 |
 | [DONKA.md](DONKA.md)                                                               | What this fork changes from upstream                          |
+| [SECURITY.md](SECURITY.md)                                                         | How to report a vulnerability privately                       |
+
+The product documentation, for the teams that integrate and run Donka (installation, the decision
+API, CLI and CI/CD, operations, security answers), is built for each release from these pages in
+[donka-docs](https://github.com/youmssi/donka-docs).
 
 ## Contributing
 
@@ -119,6 +128,7 @@ pnpm install
 pnpm build        # bundle to dist/
 pnpm test         # the CLI and the CI templates against a fake Studio
 pnpm lint && pnpm typecheck && pnpm format
+node scripts/check-links.mjs   # every relative link and heading of the Markdown pages
 ```
 
 ## License
