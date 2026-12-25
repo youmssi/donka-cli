@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.0](https://github.com/youmssi/donka-cli/compare/v0.4.2...v0.5.0) (2026-12-25)
+
+
+### Features
+
+* read the CI token from DONKA_TOKEN_FILE ([#34](https://github.com/youmssi/donka-cli/issues/34)) ([1b2b3d3](https://github.com/youmssi/donka-cli/commit/1b2b3d390a8a3fa9472354b17b8d9fb11209ec19))
+
 ## [0.4.2](https://github.com/youmssi/donka-cli/compare/v0.4.1...v0.4.2) (2026-12-17)
 
 
