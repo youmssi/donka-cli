@@ -11,7 +11,7 @@
     <a href="https://github.com/youmssi/donka-cli/releases/latest"><img src="https://img.shields.io/github/v/release/youmssi/donka-cli?label=release" alt="Latest release"/></a>
     <a href="https://scorecard.dev/viewer/?uri=github.com/youmssi/donka-cli"><img src="https://api.securityscorecards.dev/projects/github.com/youmssi/donka-cli/badge" alt="OpenSSF Scorecard"/></a>
     <a href="LICENSE"><img src="https://img.shields.io/github/license/youmssi/donka-cli" alt="License"/></a>
-    <img src="https://img.shields.io/badge/node-%E2%89%A522-339933?logo=node.js&logoColor=white" alt="Node 22 or later"/>
+    <img src="https://img.shields.io/badge/node-%E2%89%A522.12-339933?logo=node.js&logoColor=white" alt="Node 22.12 or later"/>
     <a href="docs/ci-templates.md"><img src="https://img.shields.io/badge/CI-GitHub%20%C2%B7%20GitLab%20%C2%B7%20Azure-1d4f91" alt="GitHub, GitLab and Azure templates"/></a>
     <a href="https://github.com/youmssi/donka"><img src="https://img.shields.io/badge/part%20of-Donka-1d4f91" alt="Part of Donka"/></a>
 </p>
@@ -54,7 +54,7 @@ fails a pipeline the day a form stops matching it.
 ## Quick start
 
 1. In Studio, open the project's **Settings → CI tokens** and create a token.
-2. Run the CLI (Node.js 22 or later):
+2. Run the CLI (Node.js 22.12 or later):
 
 ```bash
 export DONKA_URL=https://donka.bank.example
