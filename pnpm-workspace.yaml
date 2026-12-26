@@ -2,7 +2,7 @@ packages:
   - '.'
 
 overrides:
-  # DNK-49: the patched release in minimatch's existing major range.
-  brace-expansion: 5.0.11
+  # DNK-49: the patched release in minimatch's existing major range (GHSA 2026-12: 5.0.12).
+  brace-expansion: 5.1.6
   # The patched release in the MCP SDK's existing cross-spawn range (GHSA-w3gc-668g-rf8f).
   cross-spawn: 7.1.2

@@ -186,23 +186,3 @@ export const extractZipTo = async (
 
   return { written, updated, deleted };
 };
-
-export interface ArtifactManifest {
-  project?: { key?: string | null; name?: string | null };
-  release?: { version?: string | null } | null;
-  commit?: { id?: string | null } | null;
-}
-
-/** The manifest the artifact carries at `.config/project.json`, when present. */
-export const readManifest = (buffer: Buffer): ArtifactManifest | null => {
-  const entry = readZip(buffer).find((item) => item.path === '.config/project.json');
-  if (!entry) {
-    return null;
-  }
-
-  try {
-    return JSON.parse(entry.content.toString('utf-8')) as ArtifactManifest;
-  } catch {
-    return null;
-  }
-};
