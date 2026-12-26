@@ -28,15 +28,16 @@
 
 ## Introduction
 
-[Donka](https://github.com/youmssi/donka) is a decision management platform for credit and risk
-teams. Analysts build and approve scoring rules in Donka Studio; Donka Runtime serves them to
-your systems.
+The Donka CLI is a command-line tool for delivery pipelines. `donka pull` asks Studio which
+release a target resolves to (the newest, a version, or what is live on an environment),
+downloads its artifact, verifies its checksum and leaves it ready for the pipeline to publish
+wherever a Runtime reads releases from. `donka form` pulls a decision's input contract, fails a
+pipeline the day a form stops matching it, and starts a new form from it. `donka mcp start`
+runs a local bridge for AI tools.
 
-The Donka CLI is the bridge to your delivery pipeline: `donka pull` asks Studio which release a
-target resolves to, downloads its artifact, verifies its checksum, and leaves it ready for your
-pipeline to publish wherever your Runtime reads it from. `donka form` does the same for the
-teams that build the forms in front of a decision: it pulls the decision's input contract and
-fails a pipeline the day a form stops matching it.
+It is part of [Donka](https://github.com/youmssi/donka), the business rules management system:
+it reads from [Donka Studio](https://github.com/youmssi/donka) with a read-only CI token and
+never changes anything there.
 
 ## Features
 
@@ -50,6 +51,40 @@ fails a pipeline the day a form stops matching it.
 - **Ready-made CI**: a GitHub action and GitLab CI and Azure Pipelines templates, all tested
 - **Safe with secrets**: the CI token travels in the environment and is never printed
 - **No registry needed**: ships as a single package on each GitHub release, mirror-friendly
+
+## How the CLI fits
+
+The CLI runs in your pipeline, not in Donka. It moves releases from Studio to the storage a
+[Donka Runtime](https://github.com/youmssi/donka-runtime) reads, and checks your forms against
+the contracts those releases carry.
+
+```mermaid
+flowchart LR
+    studio["Donka Studio"] -- "release artifact,<br/>input contract" --> cli
+    subgraph cli["Donka CLI · this repository"]
+        pull["donka pull"]
+        form["donka form"]
+        mcp["donka mcp"]
+    end
+    pipeline["Your CI/CD<br/>GitHub · GitLab · Azure"] -- "runs" --> cli
+    pull -- "verified files" --> store[("Your release storage")]
+    store --> runtime["Donka Runtime"]
+    form -- "check" --> forms["Your forms<br/>Fieldkit or your own"]
+    mcp -- "local MCP endpoint" --> ai["AI tools"]
+    style cli fill:#e8eef7,stroke:#1d4f91,stroke-width:2px
+```
+
+## Stack
+
+| Part         | Technology                                                      |
+| ------------ | --------------------------------------------------------------- |
+| Language     | TypeScript, Node.js 22.12 or later, ES modules                  |
+| Commands     | citty                                                           |
+| MCP bridge   | Model Context Protocol SDK, Hono, WebSocket (ws), zod           |
+| Build        | rolldown, one bundled file per release                          |
+| Distribution | a package on each GitHub release, no registry needed            |
+| CI templates | a GitHub action, GitLab CI and Azure Pipelines templates        |
+| Tests        | Node's test runner against a fake Studio, with coverage reports |
 
 ## Quick start
 
